@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scene 原始点与覆盖边界</title>
+<link rel="stylesheet" href="scene-points.css">
+</head>
+<body>
+<main>
+  <header>
+    <div><h1 id="title">Scene 原始点与覆盖边界</h1><p>每个点是一条真实的去重标注。各颜色的轮廓覆盖该数据集约 90% 的抽样点。</p></div>
+  </header>
+  <section class="panel" aria-label="原始点图">
+    <div class="toolbar">
+      <label>标注层级 <select id="label-level"><option value="scene">Scene</option><option value="actions">Action</option><option value="subtasks">Subtask</option></select></label>
+      <label>布局 <select id="layout"></select></label>
+      <label><input id="show-points" type="checkbox" checked>原始点</label>
+      <label><input id="show-contours" type="checkbox" checked>覆盖轮廓</label>
+      <button id="show-all" type="button">显示全部</button>
+      <span id="status" role="status">正在读取数据…</span>
+    </div>
+    <div id="legend" class="legend" aria-label="数据集筛选"></div>
+    <div class="workspace">
+      <div>
+        <div class="viewport" id="viewport">
+          <canvas id="points" aria-hidden="true"></canvas>
+          <canvas id="overlay" tabindex="0" aria-label="原始点图，点击点选，Enter 选择视野中心附近的点"></canvas>
+          <div class="zoom">
+            <button id="zoom-in" type="button" aria-label="放大">+</button>
+            <button id="zoom-out" type="button" aria-label="缩小">−</button>
+            <button id="reset" type="button">重置</button>
+          </div>
+        </div>
+        <p class="caption">滚轮缩放，拖动平移。悬停图例可高亮，点击图例可隐藏或显示。只看边界时可取消「原始点」。</p>
+      </div>
+      <aside aria-live="polite">
+        <h2 id="sample-title">标注样例</h2>
+        <p id="sample-text">放大后点击一个点，查看对应的原始描述。</p>
+        <p id="sample-count"></p>
+        <button id="play" type="button" hidden>播放视频</button>
+        <video id="video" controls playsinline hidden></video>
+        <p id="video-status" role="status"></p>
+      </aside>
+    </div>
+  </section>
+  <section class="coverage" aria-labelledby="coverage-title">
+    <h2 id="coverage-title">各数据集的主要覆盖区</h2>
+    <p class="caption">所有小图使用上方同一套坐标和比例。点击任一小图可在主图里高亮该数据集。</p>
+    <div class="coverage-grid" id="coverage-grid"></div>
+  </section>
+  <details>
+    <summary>抽样和轮廓是怎么画的</summary>
+    <p>各层级分别在每个数据集内做约 10% 的确定性抽样。Action 和 Subtask 使用通过有效性筛选的去重标注。每个层级内，各数据集共用同一个投影。同一句描述在不同数据集里如果都被抽到，会落在相同坐标。PCA 用线性投影；UMAP 在一批共享参考点上拟合，其余逐条文本根据对应向量的近邻放置。</p>
+    <p>边界从每种颜色自己的二维密度计算，保留约 90% 的样本。远离主密度区的点仍在图上。边界面积会受二维布局影响，适合比较主要覆盖区和局部重叠。</p>
+  </details>
+</main>
+<script defer src="scene-points.js"></script>
+</body>
+</html>

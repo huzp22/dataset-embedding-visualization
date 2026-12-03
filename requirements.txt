@@ -1,0 +1,10 @@
+contourpy>=1.2
+duckdb>=1.5,<2
+faiss-cpu>=1.8
+numpy>=1.26,<3
+pyarrow>=17
+scikit-learn>=1.5
+scipy>=1.13
+torch>=2.5
+transformers>=4.57,<5
+umap-learn>=0.5.7,<0.6
